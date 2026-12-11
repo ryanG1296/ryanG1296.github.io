@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Jinyuan Guo — Selected work</title>
+  <meta name="description" content="Jinyuan Guo's portfolio of interactive projects. Explore TraceMaze, an Android photo maze with motion controls.">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header wrap">
+    <a class="wordmark" href="./" aria-label="Jinyuan Guo, home">Jinyuan Guo<span class="wordmark-dot">.</span></a>
+    <nav aria-label="Main navigation"><a href="#work">Work</a><a href="#about">About</a><a href="https://github.com/ryanG1296">GitHub</a></nav>
+  </header>
+  <main id="main">
+    <section class="home-intro wrap" aria-labelledby="intro-title">
+      <p class="eyebrow">Portfolio</p>
+      <h1 id="intro-title">Small interactions.<br><span class="serif">Room to explore.</span></h1>
+      <p class="intro-copy">I'm Jinyuan Guo. I'm interested in making things people can interact with, and in understanding the systems that make those interactions work.</p>
+      <a class="text-link" href="#work">Explore my work</a>
+    </section>
+
+    <section class="work-section wrap" id="work" aria-labelledby="work-title">
+      <div class="section-top"><h2 id="work-title">Selected work</h2><span class="quiet">Design through building</span></div>
+      <article class="project-feature">
+        <a class="project-art" href="projects/tracemaze/" aria-label="Explore the TraceMaze project">
+          <div class="art-word" aria-hidden="true">TraceMaze</div>
+          <div class="phone-pair">
+            <img class="phone phone-back" src="assets/images/maze-play.png" alt="TraceMaze gameplay with a blurred image and a drawn wall" width="1080" height="2400">
+            <img class="phone phone-front" src="assets/images/maze-reveal.png" alt="The clear tile pattern revealed after solving a maze" width="1080" height="2400">
+          </div>
+          <span class="art-caption">Draw a path. Reveal a picture.</span>
+        </a>
+        <div class="project-copy">
+          <p class="eyebrow">Android game / CS306</p>
+          <h3><a href="projects/tracemaze/">TraceMaze</a></h3>
+          <p>A photo becomes the background for a maze you draw by hand. Guide the ball to the finish to uncover the image and a message.</p>
+          <p class="project-detail">An experiment with motion input, touch drawing and background threads.</p>
+          <ul class="tags" aria-label="Technologies"><li>Java</li><li>Android Canvas</li><li>Motion sensors</li><li>Multithreading</li></ul>
+          <a class="button button-dark" href="projects/tracemaze/">View project</a>
+        </div>
+      </article>
+    </section>
+
+    <section class="about-section wrap" id="about" aria-labelledby="about-title">
+      <h2 id="about-title">About my work</h2>
+      <div><p>I like projects where a simple interaction leads to a technical question. With TraceMaze, drawing over a photo led me to think about collision rules, motion input and how to keep slow image work away from the interface.</p><p>This portfolio brings together what I build, the choices behind it and what I would change next.</p><a class="text-link" href="https://github.com/ryanG1296">Find me on GitHub</a></div>
+    </section>
+  </main>
+  <footer class="site-footer wrap"><span>Jinyuan Guo</span><span>Selected projects, 2026</span><a href="#main">Back to top</a></footer>
+</body>
+</html>

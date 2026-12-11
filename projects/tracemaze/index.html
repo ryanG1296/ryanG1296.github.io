@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>TraceMaze — Jinyuan Guo</title>
+  <meta name="description" content="TraceMaze: an Android photo maze with hand-drawn walls, motion controls and a photo reveal. Design choices, thread responsibilities and emulator testing.">
+  <link rel="stylesheet" href="../../assets/style.css">
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <script src="../../assets/gallery.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header wrap">
+    <a class="wordmark" href="../../">Jinyuan Guo<span class="wordmark-dot">.</span></a>
+    <nav aria-label="Main navigation"><a href="../../#work">All work</a><a href="#implementation">Implementation</a><a href="#materials">Downloads</a></nav>
+  </header>
+  <main id="main">
+    <section class="case-intro wrap" aria-labelledby="project-title">
+      <p class="eyebrow">Android game / CS306 Final Project / 2026</p>
+      <h1 id="project-title">TraceMaze<span class="wordmark-dot">.</span></h1>
+      <p class="case-subtitle">A maze drawn from a photo,<br><span class="serif">with a picture waiting at the end.</span></p>
+      <p class="case-summary">Trace walls over a clear image, play against a blurred background, then bring the photo back into focus by reaching the finish.</p>
+      <dl class="project-facts"><div><dt>Platform</dt><dd>Android 11+</dd></div><div><dt>Built with</dt><dd>Java, Canvas, motion sensors</dd></div><div><dt>Current version</dt><dd>Local playable prototype</dd></div></dl>
+    </section>
+
+    <section class="case-visual wrap" aria-label="TraceMaze screenshots">
+      <div class="screen-sequence">
+        <figure><button class="screenshot-button" data-full="../../assets/images/maze-editor.png" aria-label="Enlarge the maze editor screenshot"><img src="../../assets/images/maze-editor.png" alt="Clear photo in the editor, with hand-drawn wall and start and finish markers" width="1080" height="2400"></button><figcaption>Draw on the clear image</figcaption></figure>
+        <figure><button class="screenshot-button" data-full="../../assets/images/maze-play.png" aria-label="Enlarge the gameplay screenshot"><img src="../../assets/images/maze-play.png" alt="Blurred image during play, with the wall remaining visible and movement buttons below" width="1080" height="2400"></button><figcaption>Find a route around the wall</figcaption></figure>
+        <figure><button class="screenshot-button" data-full="../../assets/images/maze-reveal.png" aria-label="Enlarge the completed maze screenshot"><img src="../../assets/images/maze-reveal.png" alt="Creator test completed, with the clear image revealed and Save maze enabled" width="1080" height="2400"></button><figcaption>Reach the finish to reveal the photo</figcaption></figure>
+      </div>
+      <p class="image-note">Screenshots from Android Emulator. This generated tile pattern served as a test image. The last screen shows a creator test.</p>
+    </section>
+
+    <div class="case-layout wrap">
+      <aside class="case-nav" aria-label="On this page"><a href="#idea">The idea</a><a href="#experience">The experience</a><a href="#choices">Design choices</a><a href="#implementation">Implementation</a><a href="#testing">Testing</a><a href="#materials">Project files</a></aside>
+      <div class="case-body">
+        <section id="idea"><p class="eyebrow">Starting point</p><h2>Make the picture part of the game</h2><p>The original idea was to leave a small puzzle at a real place: take a photo, trace a maze along its patterns and let someone else uncover the picture by solving it.</p><p>I kept the first version local so I could focus on creating and playing a maze. A place name and optional coordinates preserve the connection to a location. Sharing and location-based unlocking remain future work.</p></section>
+
+        <section id="experience"><p class="eyebrow">The experience</p><h2>Draw it, test it, leave a message</h2><ol class="experience-list"><li><h3>Choose a background</h3><p>Import an image or use the camera. The editor shows the clear picture so its patterns can guide the drawing.</p></li><li><h3>Build a route</h3><p>Draw walls with touch or a mouse, then place the green start and gold finish. Only drawn strokes block the ball.</p></li><li><h3>Solve before saving</h3><p>The creator must finish the current draft. Changing a wall, marker or image cancels that verification.</p></li><li><h3>Reveal and replay</h3><p>Reaching the finish starts a fade into the clear photo. Save the maze with a title and optional message, then open it again from the local list.</p></li></ol></section>
+
+        <section id="choices"><p class="eyebrow">Design choices</p><h2>Keep movement deliberate</h2><div class="choice"><h3>Short pulses instead of continuous tilt</h3><p>I chose to move the ball a short distance when acceleration passes a threshold. A cooldown separates the inputs. This gives the player a clear relationship between an input and a movement, without having to manage a ball that keeps drifting.</p></div><div class="choice"><h3>A clear image while drawing</h3><p>The editor needs detail. Play needs something to uncover. The app keeps the photo and wall positions aligned across the clear editor, blurred game and final reveal.</p></div><div class="choice"><h3>A way to test without a phone</h3><p>I used Android Emulator during development. Direction buttons send requests through the same collision calculation as motion input, making it possible to test a route precisely. They also make the prototype usable without a physical device.</p></div></section>
+
+        <section id="implementation"><p class="eyebrow">Implementation</p><h2>Four workers, separate responsibilities</h2><p>The main thread owns the interface. Image processing and file writes run on workers so they do not occupy that thread.</p><div class="table-scroll"><table><caption>Thread responsibilities in the prototype</caption><thead><tr><th scope="col">Thread</th><th scope="col">Work</th></tr></thead><tbody><tr><th scope="row">SensorThread</th><td>Receives sensor events, filters acceleration and sends movement requests.</td></tr><tr><th scope="row">PhysicsThread</th><td>Processes movement, checks collisions and detects the finish.</td></tr><tr><th scope="row">ImageThread</th><td>Loads photos and prepares the blurred background.</td></tr><tr><th scope="row">StorageThread</th><td>Lists local mazes and writes the image and JSON files.</td></tr><tr><th scope="row">Main thread</th><td>Handles drawing gestures and buttons, draws the Canvas and runs the reveal animation.</td></tr></tbody></table></div><h3>Keep an old run from affecting a new one</h3><p>Each play session takes a copy of the wall coordinates. Physics publishes a new ball-position snapshot for the interface to draw. A run identifier lets the app ignore callbacks left over from an earlier session.</p><h3>Check the path between positions</h3><p>Movement uses small substeps rather than checking only the endpoint. This prevents a long movement request from jumping through a thin wall. Wall points use normalized board coordinates so they stay aligned when the board size changes.</p><p class="implementation-note">The prototype uses Android HandlerThreads for sensor and physics work, plus single-thread executors for images and storage. Platform references are listed below.</p></section>
+
+        <section id="testing"><p class="eyebrow">Testing and reflection</p><h2>What I checked, and what comes next</h2><p>Emulator checks covered importing an image, returning from the camera, rejecting an unverified save, completing a maze and reopening a saved level. Sensor input also moved the ball in the emulator.</p><p>Five focused Java checks covered wall collisions, board boundaries and unobstructed motion, including a long move that must not pass through a wall.</p><div class="limits"><h3>What still needs work</h3><p>I have not tested motion control on a physical phone. That is the next step before tuning sensitivity and cooldown. The camera currently returns a preview thumbnail, so imported images give a clearer result.</p><p>The app also needs better local level management before adding sharing. Drafts do not autosave, and saved mazes have no edit or delete screen yet. Coordinates currently act as labels rather than access rules.</p></div></section>
+
+        <section id="materials"><p class="eyebrow">Project files</p><h2>Look through the project</h2><div class="download-list"><a href="../../downloads/TraceMaze_Poster.pdf"><span><strong>Project poster</strong><small>Overview, screenshots and thread responsibilities</small></span><span class="file-type">PDF</span></a><a href="../../downloads/TraceMaze_User_Manual.docx" download><span><strong>User guide</strong><small>Installation, step-by-step instructions and references</small></span><span class="file-type">DOCX</span></a><a href="../../downloads/TraceMaze-source.zip" download><span><strong>Source project</strong><small>Java source and Android Studio build configuration</small></span><span class="file-type">ZIP</span></a><a href="../../downloads/TraceMaze-debug.apk" download><span><strong>Android prototype</strong><small>Debug build for Android 11 or later</small></span><span class="file-type">APK</span></a></div></section>
+
+        <section class="references" aria-labelledby="references-title"><h2 id="references-title">References</h2><p>Android Developers documentation used for platform behavior. The user guide contains the full reference list.</p><ul><li><a href="https://developer.android.com/develop/sensors-and-location/sensors/sensors_motion">Motion sensors</a></li><li><a href="https://developer.android.com/reference/android/os/HandlerThread">HandlerThread</a></li><li><a href="https://developer.android.com/reference/java/util/concurrent/Executors">Executors</a></li><li><a href="https://developer.android.com/reference/android/graphics/Canvas">Canvas</a></li><li><a href="https://developer.android.com/training/data-storage/app-specific">App-specific file storage</a></li></ul></section>
+        <a class="text-link" href="../../#work">Back to selected work</a>
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer wrap"><span>Jinyuan Guo</span><a href="https://github.com/ryanG1296">GitHub</a><a href="#main">Back to top</a></footer>
+  <dialog class="image-dialog" aria-label="Enlarged project screenshot"><button class="dialog-close" type="button">Close image</button><img alt="Enlarged project screenshot"><p></p></dialog>
+</body>
+</html>
